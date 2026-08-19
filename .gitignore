@@ -1,0 +1,49 @@
+# ── Environment & Secrets ──────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# ── Database ───────────────────────────────────────────────────────────────
+*.db
+*.sqlite3
+
+# ── Node.js ────────────────────────────────────────────────────────────────
+node_modules/
+package-lock.json
+
+# ── Build artifacts ────────────────────────────────────────────────────────
+dist/
+build/
+.next/
+out/
+
+# ── IDE / Editor ───────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Audio samples (keep generators, exclude large files) ───────────────────
+*.wav
+*.mp3
+*.m4a
+*.flac
+
+# ── OS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
