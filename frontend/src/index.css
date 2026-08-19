@@ -11,84 +11,98 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  background-color: #000000;
 }
 
 body {
-  @apply bg-surface-900 text-slate-100 font-sans;
+  @apply bg-black text-zinc-100 font-sans;
   min-height: 100vh;
+  background: #000000;
 }
 
-/* ── Scrollbar ─────────────────────────────────────────────────────────── */
+/* ── AMOLED Scrollbar ─────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  @apply bg-surface-800;
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-surface-500 rounded-full;
+  background: #27272a;
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-brand-700;
+  background: #3f3f46;
 }
 
 /* ── Selection ─────────────────────────────────────────────────────────── */
 ::selection {
-  @apply bg-brand-600 text-white;
+  @apply bg-sky-500 text-black font-semibold;
 }
 
-/* ── Glassmorphism card ─────────────────────────────────────────────────── */
+/* ── AMOLED Glassmorphism Card ─────────────────────────────────────────── */
 .glass-card {
-  @apply bg-surface-800/70 backdrop-blur-sm border border-white/5 rounded-2xl;
+  background: rgba(10, 10, 10, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+  border-radius: 1rem;
 }
 
-/* ── Gradient text ────────────────────────────────────────────────────── */
+.glass-card:hover {
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ── AMOLED Gradient text ──────────────────────────────────────────────── */
 .gradient-text {
-  @apply bg-gradient-to-r from-brand-400 via-blue-300 to-cyan-400 bg-clip-text text-transparent;
+  @apply bg-gradient-to-r from-sky-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent;
 }
 
 /* ── Glow effects ─────────────────────────────────────────────────────── */
 .glow-blue {
-  box-shadow: 0 0 40px rgba(59, 110, 246, 0.15);
+  box-shadow: 0 0 50px -10px rgba(14, 165, 233, 0.15), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
 }
 
-/* ── Animated background orbs ─────────────────────────────────────────── */
+/* ── Deep AMOLED Ambient Glow Orbs ────────────────────────────────────── */
 .bg-orb {
-  @apply absolute rounded-full opacity-10 blur-3xl pointer-events-none;
-  animation: float 8s ease-in-out infinite;
+  @apply absolute rounded-full pointer-events-none;
+  filter: blur(100px);
+  opacity: 0.12;
+  animation: float 10s ease-in-out infinite;
 }
 .bg-orb-1 {
-  @apply bg-brand-600 w-96 h-96;
-  top: -10%;
-  right: -5%;
+  background: radial-gradient(circle, #0284c7 0%, transparent 70%);
+  width: 32rem;
+  height: 32rem;
+  top: -12%;
+  right: -8%;
   animation-delay: 0s;
 }
 .bg-orb-2 {
-  @apply bg-cyan-600 w-64 h-64;
-  bottom: 10%;
-  left: -5%;
-  animation-delay: 3s;
+  background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+  width: 28rem;
+  height: 28rem;
+  bottom: 5%;
+  left: -8%;
+  animation-delay: 4s;
 }
 .bg-orb-3 {
-  @apply bg-purple-600 w-80 h-80;
-  top: 40%;
-  right: 10%;
-  animation-delay: 6s;
+  background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
+  width: 24rem;
+  height: 24rem;
+  top: 35%;
+  right: 5%;
+  animation-delay: 7s;
 }
 
 @keyframes float {
   0%, 100% { transform: translateY(0px) scale(1); }
-  50%       { transform: translateY(-20px) scale(1.05); }
+  50%       { transform: translateY(-24px) scale(1.08); }
 }
 
 /* ── Focus ring ─────────────────────────────────────────────────────────── */
 *:focus-visible {
-  @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-surface-900;
-}
-
-/* ── Drop zone animation ─────────────────────────────────────────────── */
-@keyframes border-dance {
-  0%   { background-position: 0 0, 100% 0, 100% 100%, 0 100%; }
-  100% { background-position: 100% 0, 100% 100%, 0 100%, 0 0; }
+  @apply outline-none ring-2 ring-sky-500 ring-offset-2 ring-offset-black;
 }

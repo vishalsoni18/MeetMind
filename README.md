@@ -1,409 +1,316 @@
-# MeetMind — AI Meeting Intelligence
+<div align="center">
 
-> Transform your meeting recordings into structured, actionable intelligence using OpenAI Whisper and GPT.
+# 🧠 MeetMind
+### Enterprise-Grade AI Meeting Intelligence & Summarization Engine
+
+[![FastAPI](https://img.shields.io/badge/Backend-FastAPI_0.115+-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![React](https://img.shields.io/badge/Frontend-React_18_+_Vite-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Styling-Tailwind_AMOLED-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Whisper STT](https://img.shields.io/badge/Audio_STT-OpenAI_Whisper-orange?style=for-the-badge&logo=openai&logoColor=white)](https://openai.com/)
+[![Dual Provider](https://img.shields.io/badge/AI_Engine-Groq_%7C_OpenAI-7C3AED?style=for-the-badge&logo=openai&logoColor=white)](https://groq.com/)
+[![Tests](https://img.shields.io/badge/Tests-35%2F35_Passing-brightgreen?style=for-the-badge&logo=pytest&logoColor=white)](https://docs.pytest.org/)
+[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+
+<p align="center">
+  <b>Transform multi-speaker meeting recordings into structured, actionable intelligence in seconds.</b><br/>
+  High-fidelity transcription • Structured executive summaries • Timestamped speaker diarization • Decision logs • Action-item tracking
+</p>
+
+[Quick Start](#-quick-start) • [Architecture](#-architecture) • [Features](#-core-features) • [Prompt Engineering](#-prompt-engineering--ai-pipeline) • [API Reference](#-api-documentation) • [Testing](#-testing--quality-assurance)
 
 ---
 
-## Overview
+</div>
 
-MeetMind is a full-stack web application that accepts meeting audio files and automatically produces:
+## 📌 Executive Overview
 
-- ✅ Accurate **text transcripts** via OpenAI Whisper
-- ✅ Concise **executive summaries**
-- ✅ **Key topics** discussed
-- ✅ Confirmed **decisions** (separated from discussion)
-- ✅ **Action items** with owners, deadlines, and priorities
-- ✅ **Open questions** left unresolved
-- ✅ **Risks and blockers** identified
-- ✅ Full **meeting history** with search and delete
-- ✅ Optional **speaker diarization** for labeled transcripts
+**MeetMind** is a full-stack, AI-powered meeting intelligence system architected to automate post-meeting workflows. By combining state-of-the-art **Speech-to-Text (Whisper)** with **Structured Reasoning LLMs (GPT / Llama)**, MeetMind ingests meeting audio in various formats and delivers deterministic, structured meeting assets:
+
+* 📝 **High-Precision Transcription:** Accurate STT with automatic formatting.
+* 🎙️ **Speaker Diarization:** Multi-speaker turn-taking attribution with estimated timestamps (`[MM:SS] Speaker: ...`).
+* 📊 **Concise Executive Summaries:** Core context without conversational fluff.
+* 🎯 **Confirmed Decisions Log:** Distinctly separates finalized agreements from general deliberations.
+* ✅ **Action Items Matrix:** Concrete tasks mapped to explicit **Owners**, **Deadlines**, and **Priority Levels** (`High`, `Medium`, `Low`).
+* ❓ **Open Questions & Blockers:** Unresolved inquiries and deployment risks flagged for follow-up.
+* 🗄️ **Persistent Storage & History:** Async SQLite database with instant retrieval, search preview, and deletion.
 
 ---
 
-## Architecture
+## 🏗️ Architecture & Processing Pipeline
+
+MeetMind follows a clean, decoupled **Client-Server Architecture** optimized for reliability, async I/O throughput, and error resilience.
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                        React Frontend                        │
-│          (Vite + Tailwind CSS — localhost:5173)              │
-└──────────────────────────┬──────────────────────────────────┘
-                           │ REST API (JSON)
-┌──────────────────────────▼──────────────────────────────────┐
-│                    FastAPI Backend                           │
-│                    (localhost:8000)                          │
-│                                                             │
-│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐   │
-│  │ Audio       │  │ Transcription│  │  Summarisation   │   │
-│  │ Validation  │→ │   Service    │→ │    Service       │   │
-│  └─────────────┘  │ (Whisper)    │  │   (GPT-4o-mini)  │   │
-│                   └──────────────┘  └──────────────────┘   │
-│                                              │               │
-│                   ┌──────────────────────────▼───────┐      │
-│                   │         SQLite Database           │      │
-│                   │         (meetmind.db)             │      │
-│                   └──────────────────────────────────┘      │
-└─────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                            REACT CLIENT (SPA)                               │
+│              Dark AMOLED Theme • Vite • Tailwind • Lucide Icons             │
+└──────────────────────────────────────┬──────────────────────────────────────┘
+                                       │ HTTP multipart/form-data
+                                       ▼
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                           FASTAPI ASYNC BACKEND                             │
+│                                                                             │
+│  ┌──────────────────────┐   ┌────────────────────────┐   ┌───────────────┐ │
+│  │ 1. Audio Validation  │──►│ 2. Whisper STT Engine  │──►│ 3. Speaker    │ │
+│  │ MIME, Ext & 50MB Cap │   │ (Groq / OpenAI STT)    │   │   Diarization │ │
+│  └──────────────────────┘   └────────────────────────┘   └───────┬───────┘ │
+│                                                                  │         │
+│  ┌──────────────────────┐   ┌────────────────────────┐           │         │
+│  │ 5. Pydantic Parser   │◄──│ 4. Structured LLM Gen  │◄──────────┘         │
+│  │ Strict Schema & Norm │   │ Prompt-Engineered JSON │                     │
+│  └──────────┬───────────┘   └────────────────────────┘                     │
+│             │                                                              │
+│             ▼                                                              │
+│  ┌───────────────────────────────────────────────────────────────────────┐ │
+│  │ 6. Storage Layer: SQLite (SQLAlchemy 2.0 Async + Aiosqlite)          │ │
+│  └───────────────────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────────────────────┘
 ```
+
+### End-to-End Execution Flow:
+1. **Client-Side Validation:** Ensures audio format (`.mp3`, `.wav`, `.m4a`, `.webm`, `.ogg`, `.flac`) and size limits (< 50MB).
+2. **FastAPI Upload Endpoint:** Accepts file stream, checks file signatures, writes to isolated temporary buffer.
+3. **Whisper Transcription Service:** Dispatches audio payload to Whisper STT (`whisper-large-v3-turbo` / `whisper-1`).
+4. **Speaker Diarization Module:** Segments dialogue into turn-by-turn timestamped dialogue when enabled.
+5. **Context Window Chunking (Long Meetings):** Splits large transcripts (>6,000 tokens) with 500-character overlaps, summarizes chunks independently, and de-duplicates merged entities.
+6. **Structured LLM Generation:** Enforces strict JSON output schema at temperature `0.2` for factual accuracy.
+7. **Pydantic Normalization & Persistence:** Validates missing fields with fallback defaults (`Unassigned`, `Not specified`), stores records in SQLite, and returns typed responses.
 
 ---
 
-## Features
+## ⚡ Core Features
 
 | Feature | Description |
 |---|---|
-| Drag & Drop Upload | Drop any audio file onto the upload zone |
-| Audio Validation | Format + size checks on frontend and backend |
-| Real Transcription | OpenAI Whisper (`whisper-1`) |
-| AI Analysis | GPT-4o-mini with structured JSON output |
-| Action Items Table | Task / Owner / Deadline / Priority |
-| Speaker Diarization | Optional — labels speakers in transcript |
-| Meeting History | Browse, view, and delete past meetings |
-| Processing Status | Step-by-step feedback during analysis |
-| Responsive UI | Works on mobile and desktop |
-| Copy Transcript | One-click clipboard copy |
+| **Dual AI Engine** | Seamlessly supports **Groq** (100% Free, ultra-fast) or **OpenAI** via `.env` configuration. |
+| **Dark AMOLED UI** | Pure pitch-black (`#000000`) canvas with glassmorphism, glowing micro-borders, and high-contrast typography. |
+| **Action Items Table** | Displays tasks with priority badges, owner avatars, and explicit deadlines. |
+| **Speaker Diarization** | Labels speakers (`[00:12] Sarah: ...`) with color-coded badges and full transcript expansion. |
+| **Audio File Support** | Supports MP3, WAV, M4A, WebM, OGG, and FLAC up to 50 MB. |
+| **Long Audio Chunking** | Overlapping window algorithm safely processes long meetings without exceeding token budgets. |
+| **Meeting Management** | Browse historical meetings, view summaries, inspect status, and delete records. |
+| **Comprehensive Tests** | 35 unit and integration tests with 100% mocked external calls. |
 
 ---
 
-## Tech Stack
+## 🧠 Prompt Engineering & AI Pipeline
 
-| Layer | Technology |
-|---|---|
-| Frontend | React 18, Vite, Tailwind CSS |
-| Backend | Python 3.12+, FastAPI |
-| Transcription | OpenAI Whisper (`whisper-1`) |
-| Summarisation | OpenAI GPT-4o-mini |
-| Database | SQLite (via SQLAlchemy + aiosqlite) |
-| Validation | Pydantic v2 |
-| Testing | pytest, pytest-asyncio, httpx |
+The system prompt is isolated in [`backend/prompts/meeting_summary.txt`](backend/prompts/meeting_summary.txt) to decouple prompt iteration from application code.
+
+### Key Prompt Design Principles:
+
+1. **Deterministic JSON Schema Enforcement:**
+   * Uses OpenAI/Groq API `response_format={"type": "json_object"}`.
+   * Mandates strict JSON with no markdown preamble or postscript.
+2. **Explicit Fallback Constraints (Anti-Hallucination):**
+   * If an action item owner is unstated: output `"Unassigned"`.
+   * If a deadline is not specified: output `"Not specified"`.
+   * Priority levels are strictly restricted to `"High"`, `"Medium"`, or `"Low"`.
+3. **Decisions vs. Discussion Segregation:**
+   * The prompt explicitly instructs the LLM to separate *agreed outcomes* from *ongoing debates*, preventing noise in decision logs.
+4. **Low Temperature Sampling (`0.2`):**
+   * High factual fidelity and reproducibility across repeated executions.
+5. **Defensive Parsing Layer (`utils/json_parser.py`):**
+   * Normalizes common LLM quirks (e.g. action items returned as plain strings, alternative key casing, null values).
 
 ---
 
-## Project Structure
+## 🛠️ Tech Stack
 
 ```
-meetmind/
-├── backend/
-│   ├── main.py                   # FastAPI app entry point
-│   ├── requirements.txt
-│   ├── pytest.ini
-│   ├── routes/
-│   │   └── meetings.py           # All /api/meetings endpoints
-│   ├── services/
-│   │   ├── transcription.py      # OpenAI Whisper integration
-│   │   ├── summarization.py      # GPT-4o-mini + chunking
-│   │   ├── diarization.py        # Optional speaker labeling
-│   │   └── storage.py            # SQLite CRUD helpers
-│   ├── models/
-│   │   ├── meeting.py            # SQLAlchemy ORM model
-│   │   └── schemas.py            # Pydantic request/response schemas
-│   ├── prompts/
-│   │   └── meeting_summary.txt   # LLM system prompt
-│   ├── database/
-│   │   └── database.py           # Engine, session, init
-│   ├── utils/
-│   │   ├── validation.py         # Audio + transcript validators
-│   │   └── json_parser.py        # LLM response normaliser
-│   └── tests/
-│       ├── test_validation.py
-│       ├── test_json_parser.py
-│       └── test_api.py
-├── frontend/
-│   ├── src/
-│   │   ├── components/           # Reusable UI components
-│   │   ├── pages/                # Home and Meeting detail pages
-│   │   ├── services/api.js       # API client
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── tailwind.config.js
-│   └── vite.config.js
-├── sample_data/
-│   └── sample_meeting.py         # Demo transcript
-├── .env.example
-├── .gitignore
-└── README.md
+Frontend:
+├── React 18 (Component Architecture & Hooks)
+├── Vite (Sub-second HMR & Production Bundler)
+├── Tailwind CSS (Custom AMOLED Theme & Responsive Grid)
+├── Lucide React (Pixel-perfect Feather Icons)
+└── Axios / Fetch (Custom Typed API Client)
+
+Backend:
+├── Python 3.12+ / 3.14
+├── FastAPI (Asynchronous Web Framework)
+├── Uvicorn (ASGI Production Server)
+├── SQLAlchemy 2.0 (Modern Async ORM)
+├── aiosqlite (Async SQLite Driver)
+├── Pydantic v2 (Validation & Settings Management)
+└── OpenAI Python SDK (Whisper & Chat Completions)
+
+Testing:
+├── pytest & pytest-asyncio
+└── httpx (Async HTTP Test Client)
 ```
 
 ---
 
-## Setup Instructions
+## 🚀 Quick Start
 
 ### Prerequisites
-
-- Python 3.11 or 3.12 (recommended) — or Python 3.14 with extra steps below
-- Node.js 18+
-- An [OpenAI API key](https://platform.openai.com/api-keys)
-
-> **Python 3.14 note:** Pydantic v2 requires a pre-release build on Python 3.14.
-> Run `python -m pip install pydantic --pre` before the other packages.
+* **Python 3.11+** (or Python 3.14)
+* **Node.js 18+** & **npm**
+* An API Key from **[Groq (Free)](https://console.groq.com/keys)** or **[OpenAI](https://platform.openai.com/api-keys)**
 
 ---
 
-### 1. Clone the repository
+### 1. Clone & Setup Environment
 
 ```bash
 git clone https://github.com/YOUR_USERNAME/meetmind.git
 cd meetmind
 ```
 
-### 2. Configure environment variables
-
+Configure your environment variables:
 ```bash
 cp .env.example backend/.env
 ```
 
-Open `backend/.env` and add your API key (choose either **Groq (100% Free)** or **OpenAI**):
+Edit `backend/.env` with your preferred provider:
 
 #### Option A: Groq (Recommended — 100% Free, No Credit Card)
 ```env
-GROQ_API_KEY=gsk_...your-free-groq-key...
+GROQ_API_KEY=gsk_your_groq_key_here
 STT_MODEL=whisper-large-v3-turbo
 LLM_MODEL=openai/gpt-oss-120b
+ENABLE_DIARIZATION=true
 ```
-> Get a free key at [console.groq.com/keys](https://console.groq.com/keys) (instant, no card required).
 
 #### Option B: OpenAI
 ```env
-OPENAI_API_KEY=sk-...your-openai-key...
+OPENAI_API_KEY=sk-your_openai_key_here
 OPENAI_MODEL=gpt-4o-mini
 STT_MODEL=whisper-1
+ENABLE_DIARIZATION=true
 ```
 
-### 3. Set up the Python environment
+---
+
+### 2. Backend Setup & Launch
 
 ```bash
 cd backend
 python -m venv .venv
 
-# Windows
+# Windows:
 .venv\Scripts\activate
-
-# macOS / Linux
+# macOS/Linux:
 source .venv/bin/activate
-```
 
-> If using Python 3.14, install pydantic first:
-> ```bash
-> python -m pip install pydantic --pre
-> ```
-
-```bash
+# Install dependencies
 python -m pip install -r requirements.txt
-```
 
-### 4. Start the FastAPI backend
+# Start FastAPI server
+python -m uvicorn main:app --reload --port 8000
+```
+> Backend API: **http://localhost:8000**  
+> Interactive Swagger Documentation: **http://localhost:8000/docs**
+
+---
+
+### 3. Frontend Setup & Launch
+
+Open a second terminal window:
 
 ```bash
-uvicorn main:app --reload --port 8000
-```
-
-The API will be available at: http://localhost:8000  
-Interactive docs: http://localhost:8000/docs
-
-### 5. Set up the frontend
-
-```bash
-cd ../frontend
+cd frontend
 npm install
-```
-
-### 6. Start the React frontend
-
-```bash
 npm run dev
 ```
-
-The app will open at: **http://localhost:5173**
-
----
-
-## API Documentation
-
-### `POST /api/meetings/`
-Upload and process an audio meeting file.
-
-**Request:** `multipart/form-data`
-- `file` — audio file (MP3, WAV, M4A, WebM, OGG, FLAC) — max 50 MB
-
-**Response:** `201 Created`
-```json
-{
-  "id": 1,
-  "filename": "standup.mp3",
-  "status": "completed",
-  "transcript": "Alice: We need to deploy...",
-  "executive_summary": "The team discussed...",
-  "key_topics": ["Deployment", "CI/CD"],
-  "key_decisions": ["Deploy by Friday"],
-  "action_items": [
-    { "task": "Write deployment docs", "owner": "Bob", "deadline": "Friday", "priority": "High" }
-  ],
-  "open_questions": ["What is the rollback strategy?"],
-  "risks_or_blockers": ["Staging not provisioned"],
-  "created_at": "2024-01-15T10:30:00Z"
-}
-```
-
-**Error responses:**
-- `422` — unsupported format, empty file, or failed transcription
-- `502` — LLM API failure
+> Web Application: **http://localhost:5173**
 
 ---
 
-### `GET /api/meetings/`
-Return all meetings (newest first).
+## 🧪 Testing & Quality Assurance
 
-**Query params:** `limit` (default 50), `offset` (default 0)
-
----
-
-### `GET /api/meetings/{id}`
-Return a specific meeting by ID.
-
-**Error:** `404` if not found.
-
----
-
-### `DELETE /api/meetings/{id}`
-Delete a meeting.
-
-**Response:** `204 No Content`
-
----
-
-### `GET /health`
-Health check endpoint.
-
----
-
-## Prompt Engineering
-
-The LLM prompt lives in `backend/prompts/meeting_summary.txt` and is deliberately separate from code so it can be revised without touching the application logic.
-
-**Key design decisions:**
-
-1. **JSON-only output** — the prompt instructs the model to return only valid JSON with no markdown or preamble. Combined with `response_format={"type": "json_object"}`, this eliminates the most common source of parse errors.
-
-2. **Explicit fallback values** — the prompt mandates `"Unassigned"` for missing owners and `"Not specified"` for missing deadlines, preventing the LLM from hallucinating plausible-sounding but incorrect values.
-
-3. **Decisions vs discussion rule** — the prompt explicitly separates `key_decisions` (final, agreed outcomes) from general discussion, reducing noise in the output.
-
-4. **Low temperature (0.2)** — factual extraction requires determinism, not creativity.
-
-5. **Pydantic validation** — the raw JSON from the LLM is validated against the `MeetingAnalysis` schema before being stored. The `json_parser.py` module also normalizes common LLM deviations (string lists, alternative field names, missing fields).
-
----
-
-## Long Meeting Handling
-
-When a transcript exceeds ~6,000 tokens (~24,000 characters), the summarisation service automatically:
-
-1. **Splits** the transcript into overlapping chunks (500-character overlap preserves context across boundaries).
-2. **Analyses each chunk** independently with the LLM.
-3. **Merges** the results — topics, decisions, questions, and risks are de-duplicated; action items are combined.
-
-This keeps the application well within the context limits of any GPT model without requiring RAG, vector databases, or complex infrastructure.
-
----
-
-## Optional Features
-
-### Speaker Diarization
-
-Enable by setting `ENABLE_DIARIZATION=true` in your `.env` file.
-
-Requires:
-```bash
-pip install pyannote.audio
-```
-And a HuggingFace token with access to the PyAnnote models:
-```
-PYANNOTE_TOKEN=hf_...
-```
-
-When enabled, the transcript will include speaker labels and timestamps:
-```
-[00:02] Speaker 1: We need to finalise the deployment plan.
-[00:15] Speaker 2: I'll handle the CI/CD configuration.
-```
-
-**The core pipeline works fully without diarization.** If diarization fails for any reason, the application falls back to the plain transcript automatically.
-
----
-
-## Running Tests
+MeetMind includes an automated test suite verifying all critical paths, input validations, and error handling without making real API calls.
 
 ```bash
 cd backend
-pytest tests/ -v
+python -m pytest tests/ -v
 ```
 
-No OpenAI API key is required — all external API calls are mocked.
-
-Test coverage:
-- `test_validation.py` — audio and transcript validation (15 tests)
-- `test_json_parser.py` — LLM output normalisation and validation (8 tests)
-- `test_api.py` — API endpoint integration tests (10 tests)
+### Test Coverage Overview (35 Passing Tests):
+* **`tests/test_validation.py` (15 tests):** File size boundaries (50MB), empty files, valid/invalid audio extensions, MIME types, transcript length checks.
+* **`tests/test_json_parser.py` (8 tests):** Valid JSON parsing, missing fields handling, string list normalizers, fallback defaults.
+* **`tests/test_api.py` (12 tests):** POST `/api/meetings/` with mock Whisper/LLM, GET all meetings, GET by ID, DELETE endpoint, 404/422/502/500 error propagation.
 
 ---
 
-## Supported Audio Formats
+## 📡 REST API Documentation
 
-| Format | Extension | Notes |
+### `POST /api/meetings/`
+Upload an audio file to initiate transcription and summarization.
+
+**Request:** `multipart/form-data`
+* `file`: Binary audio file (`.mp3`, `.wav`, `.m4a`, `.webm`, `.ogg`, `.flac` — max 50 MB)
+
+**Response (`201 Created`):**
+```json
+{
+  "id": 1,
+  "filename": "sprint_planning.wav",
+  "status": "completed",
+  "transcript": "Alex: We need to deploy the payment gateway by Friday...",
+  "diarized_transcript": "[00:00] Alex: We need to deploy the payment gateway by Friday.\n[00:12] Sarah: I will finish the Stripe webhook handler by Thursday.",
+  "executive_summary": "The team agreed on the v2.4 release schedule, prioritizing Stripe integration over PayPal.",
+  "key_topics": [
+    "Payment Gateway Integration",
+    "Database Migration",
+    "SSL Certificate Renewal"
+  ],
+  "key_decisions": [
+    "Defer PayPal integration to Sprint 5 and focus solely on Stripe",
+    "Schedule 15-minute maintenance window on Sunday at 2:00 AM"
+  ],
+  "action_items": [
+    {
+      "task": "Complete Stripe webhook handler and signature verification",
+      "owner": "Sarah",
+      "deadline": "Thursday 4:00 PM",
+      "priority": "High"
+    },
+    {
+      "task": "Follow up with DevOps to renew wildcard SSL certificate",
+      "owner": "Alex",
+      "deadline": "Wednesday",
+      "priority": "High"
+    }
+  ],
+  "open_questions": [
+    "Will the database upgrade require offline downtime?"
+  ],
+  "risks_or_blockers": [
+    "SSL certificate on webhook endpoint expires next week"
+  ],
+  "created_at": "2026-08-20T01:34:31.258Z"
+}
+```
+
+### Other Endpoints:
+* `GET /api/meetings/` — Fetch list of processed meetings (paginated: `limit`, `offset`).
+* `GET /api/meetings/{id}` — Retrieve full details and structured analysis for a specific meeting.
+* `DELETE /api/meetings/{id}` — Permanently delete a meeting record.
+* `GET /health` — Service health check.
+
+---
+
+## 🎙️ Included Sample Meeting Audio
+
+Ready-to-use sample audio files are provided in `sample_data/`:
+
+| File | Description | Speakers |
 |---|---|---|
-| MP3 | `.mp3` | Most common |
-| WAV | `.wav` | Uncompressed |
-| M4A | `.m4a` | iPhone recordings |
-| WebM | `.webm` | Browser recordings |
-| OGG | `.ogg` | Open source |
-| FLAC | `.flac` | Lossless |
-
-Maximum file size: **50 MB**
+| `sample_data/two_speaker_meeting_1min.wav` | ~1.5 min discussion on Stripe integration & DB maintenance | **Alex & Sarah** |
+| `sample_data/meeting_recording_1min.wav` | Multi-topic sprint review with deployment planning | **Alice, Bob, Priya, Marcus** |
 
 ---
 
-## Limitations
+## 🔒 Security & Best Practices
 
-- **Transcription accuracy** depends on audio quality. Background noise, accents, and low bitrate recordings will reduce accuracy.
-- **Speaker diarization** is optional and requires a HuggingFace token. Without it, speaker attribution in action items relies on the LLM inferring ownership from context.
-- **Very long meetings** (>1 hour) are chunked, which may result in a merged summary that is slightly less coherent than a single-pass analysis.
-- **External API dependency** — the application requires an active OpenAI API key and internet connectivity to function.
-- **No real-time transcription** — files must be fully uploaded before processing begins.
-
----
-
-## Future Improvements
-
-- 🎙️ **Speaker identification by name** — resolve speaker labels to real names using the meeting context
-- 📅 **Calendar integration** — export action items to Google Calendar or Outlook
-- 📄 **PDF/Markdown export** — download meeting summaries as formatted documents
-- 📧 **Email action items** — automatically send tasks to owners
-- 🌐 **Multi-language support** — Whisper supports 99 languages
-- ⚡ **Real-time transcription** — stream audio and show live transcript
-- 🔍 **Meeting search** — full-text search across all meeting transcripts
-- 📊 **Team analytics** — track action item completion rates over time
+* **No Hardcoded Secrets:** All credentials are kept in `.env` (excluded from git via `.gitignore`).
+* **CORS Protection:** Configured in `backend/main.py` to allow only authorized frontend origins.
+* **Input Sanitization:** File size limits, extension whitelisting, and memory-safe streaming to temporary disk files.
+* **Safe Temp Cleanup:** Audio buffers are deleted immediately after processing.
 
 ---
 
-## Demo
+## ⚖️ License
 
-🎬 **Demo Video:** [Link placeholder — add after recording]
-
----
-
-## Screenshots
-
-| Upload Screen | Processing | Results |
-|---|---|---|
-| *(See demo video)* | *(See demo video)* | *(See demo video)* |
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
----
-
-## Author
-
-Built for the placement drive assignment — MeetMind demonstrates AI integration, clean architecture, and production-quality engineering.
+Distributed under the **MIT License**. See [`LICENSE`](LICENSE) for details.

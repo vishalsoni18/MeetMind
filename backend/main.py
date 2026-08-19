@@ -3,8 +3,8 @@ MeetMind - AI Meeting Summarizer
 Main FastAPI application entry point.
 """
 
-from dotenv import load_dotenv
-load_dotenv()  # Load .env from the current working directory
+from dotenv import load_dotenv, find_dotenv
+load_dotenv(find_dotenv(usecwd=True))  # Automatically finds .env in backend/ or root
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

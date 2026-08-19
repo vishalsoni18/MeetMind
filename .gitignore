@@ -1,51 +1,67 @@
-# ── Environment & Secrets ──────────────────────────────────────────────────
-.env
-.env.*
-!.env.example
-
 # ── Python ─────────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
+*$py.class
+*.pyc
 *.pyo
-*.egg-info/
+*.pyd
+.Python
 *.egg
-.pytest_cache/
-.mypy_cache/
+*.egg-info/
+dist/
+build/
+wheels/
+*.whl
+.eggs/
+
+# ── Virtual environments ───────────────────────────────────────────────────
 .venv/
 venv/
+ENV/
+env/
+
+# ── Environment / Secrets ──────────────────────────────────────────────────
+.env
+*.env.local
+*.env.development
+*.env.production
+*.env.test
 
 # ── Database ───────────────────────────────────────────────────────────────
 *.db
+*.sqlite
 *.sqlite3
 
-# ── Node.js ────────────────────────────────────────────────────────────────
+# ── Node / Frontend ────────────────────────────────────────────────────────
 node_modules/
-package-lock.json
-
-# ── Build artifacts ────────────────────────────────────────────────────────
 dist/
-build/
 .next/
 out/
+.turbo/
+*.tsbuildinfo
+frontend/dist/
 
 # ── IDE / Editor ───────────────────────────────────────────────────────────
 .vscode/
 .idea/
 *.swp
 *.swo
-*~
 .DS_Store
 Thumbs.db
 
-# ── Audio files ────────────────────────────────────────────────────────────
-*.wav
-*.mp3
-*.m4a
-*.flac
-!sample_data/*.wav
-!sample_data/*.mp3
+# ── Testing / Coverage ────────────────────────────────────────────────────
+.pytest_cache/
+.coverage
+htmlcov/
+coverage.xml
+*.log
 
-# ── OS ─────────────────────────────────────────────────────────────────────
-.DS_Store
-Thumbs.db
-desktop.ini
+# ── Uploads / Temp files ──────────────────────────────────────────────────
+uploads/
+tmp/
+temp/
+*.tmp
+
+# ── Documentation build ───────────────────────────────────────────────────
+docs/_build/
+site/
