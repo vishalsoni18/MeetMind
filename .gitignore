@@ -37,11 +37,13 @@ out/
 .DS_Store
 Thumbs.db
 
-# ── Audio samples (keep generators, exclude large files) ───────────────────
+# ── Audio files ────────────────────────────────────────────────────────────
 *.wav
 *.mp3
 *.m4a
 *.flac
+!sample_data/*.wav
+!sample_data/*.mp3
 
 # ── OS ─────────────────────────────────────────────────────────────────────
 .DS_Store

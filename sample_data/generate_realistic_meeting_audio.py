@@ -30,7 +30,7 @@ Write-Output "SUCCESS"
     res = subprocess.run(["powershell", "-Command", ps_script], capture_output=True, text=True)
     if "SUCCESS" in res.stdout and output_path.exists():
         size_kb = output_path.stat().st_size / 1024
-        print(f"✅ Audio generated successfully at:\n{output_path}\nSize: {size_kb:.1f} KB")
+        print(f"[OK] Audio generated successfully at:\n{output_path}\nSize: {size_kb:.1f} KB")
         return output_path
     else:
         print("PowerShell TTS failed:", res.stderr)
